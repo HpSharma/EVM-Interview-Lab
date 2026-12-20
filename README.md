@@ -1,6 +1,6 @@
 # EVM Interview Lab
 
-**December 20, 2026 — January 18, 2027** · 30 days · 78 hours
+**30 days · 78 hours**
 
 You bring seven years of experience across React, Node.js and Java. These sessions start at the foundations of EVM, Solidity and system design. Each path gets 39 hours. DSA is separate. Your strongest near-term fit may be wallet or payments engineering. The contract path builds independent coding and finance evidence. It cannot confer production tenure.
 
@@ -16,12 +16,12 @@ For a later session send “Use $study-day to resume from my last answer.” If 
 
 ## Schedule
 
-| Dates | Hours | Result |
+| week | Hours | Result |
 |---|---:|---|
-| Dec 20–26 | 18 | Transaction trace, integer money, requirements, data and replay |
-| Dec 27–Jan 2 | 18 | Solidity controls, DeFi calculations, HLD and LLD concept check |
-| Jan 3–12 | 26 | Choose two financial labs and a system, build one small integrated demo, document its architecture |
-| Jan 13–18 | 16 | Coding, debugging, HLD, LLD, behavior and two independent readiness decisions |
+| 1 | 18 | Transaction trace, integer money, requirements, data and replay |
+| 2 | 18 | Solidity controls, DeFi calculations, HLD and LLD concept check |
+| 3 | 26 | Choose two financial labs and a system, build one small integrated demo, document its architecture |
+| 4 | 16 | Coding, debugging, HLD, LLD, behavior and two independent readiness decisions |
 
 Weekdays have one 60-minute block per path. Weekends have one 120-minute block per path, including holidays. Breaks are outside study time. The focus item and interview practice fit inside each block. Follow the card when it specifies a special split.
 
