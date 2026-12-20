@@ -1,0 +1,752 @@
+[
+  {
+    "day": 1,
+    "date": "2026-12-20",
+    "weekday": "Sunday",
+    "minutes": 120,
+    "phase": "Foundations",
+    "title": "From a database to a chain",
+    "focus": "In the last 10 minutes of each block record a baseline explanation in your own words. No prerequisites or project setup.",
+    "evm": {
+      "topic": "A shared ledger and a state change",
+      "example": "A Node API can accept a request before a database commit. A wallet can return a transaction hash before validators include the transfer. Several machines independently check the same ordered operations.",
+      "practice": "Trace Alice sending Bob 7 units from 20. Draw signing, broadcast, inclusion, execution and finality. Separate what changes when the transfer fails. Use the day 1 walkthrough.",
+      "question": "A customer has a hash and no credit. What can you say for sure, and what would you check next?",
+      "bar": "Distinguish acknowledgement, receipt status and finality. Explain balance effects and gas without treating a hash as payment.",
+      "ref": "tx"
+    },
+    "design": {
+      "topic": "Request paths and requirements",
+      "example": "A React order screen reads from a Node API. A second click may represent a retry. “Fast” describes neither the action nor the promised latency.",
+      "practice": "Sketch browser, DNS, TLS, load balancer, API and database. List two user actions, two failure cases and two measurable goals. Explain HLD versus LLD using this request.",
+      "question": "Which promise belongs to the API and which depends on an external system?",
+      "bar": "Separate functionality from latency and durability. Trace a write and explain where the response could be lost.",
+      "ref": "slo"
+    }
+  },
+  {
+    "day": 2,
+    "date": "2026-12-21",
+    "weekday": "Monday",
+    "minutes": 60,
+    "phase": "Foundations",
+    "title": "Identity and boundaries",
+    "focus": "Keep a vocabulary page. For every term give a familiar Node.js counterpart and one place the analogy breaks.",
+    "evm": {
+      "topic": "Accounts, signatures and wallets",
+      "example": "A wallet requests a signature. A node verifies authorization and executes the request. A contract can hold assets and impose rules. A public address alone proves no control.",
+      "practice": "Label the roles of account, address, wallet, signer, RPC node and contract. Contrast a login signature with an intended token transfer using fictional inputs.",
+      "question": "What would you verify before relying on a signed message for login?",
+      "bar": "Explain intended domain, chain where applicable, nonce, expiration and replay prevention. Distinguish authentication from authority to spend.",
+      "ref": "eth"
+    },
+    "design": {
+      "topic": "HTTP contracts and idempotency",
+      "example": "A merchant retries a timed-out POST. A client-generated key can identify the same intent. Two valid payments can also have identical amounts.",
+      "practice": "Draft a create-request schema, status lookup and error table. Explain how you would scope the key, compare payloads and return the original result.",
+      "question": "What should happen if two different bodies arrive with the same key at the same instant?",
+      "bar": "Use a scoped uniqueness rule, atomic creation, payload mismatch rejection and a stable retry response.",
+      "ref": "idem"
+    }
+  },
+  {
+    "day": 3,
+    "date": "2026-12-22",
+    "weekday": "Tuesday",
+    "minutes": 60,
+    "phase": "Foundations",
+    "title": "Execution and scale",
+    "focus": "Spend the last five minutes per track explaining a calculation without notes. All figures here are synthetic exercise inputs.",
+    "evm": {
+      "topic": "EVM execution and gas",
+      "example": "The EVM executes bytecode deterministically. Stack values and temporary memory differ from persistent storage. At 21,000 gas used and an effective 12 gwei per gas, the fee is 252,000 gwei.",
+      "practice": "Trace a counter increment and an included revert. Mark storage writes, reverted logs and gas. Convert a second fee from gwei to ETH with integer units.",
+      "question": "Why can a failed contract transaction cost ETH without keeping the state change?",
+      "bar": "Separate execution from fee payment, gas used from limit, and base fee from tip. Give a correct unit conversion.",
+      "ref": "evm"
+    },
+    "design": {
+      "topic": "Capacity and load balancing",
+      "example": "An illustrative 864,000 requests a day averages 10 per second. A peak factor of 8 changes sizing. A load balancer can spread work only where state permits.",
+      "practice": "Estimate peak reads and writes at a 9-to-1 ratio. Estimate raw daily storage for 1 KB per write. Compare round robin with sticky sessions.",
+      "question": "Why might adding more API replicas fail to reduce p99 latency?",
+      "bar": "Show units, assumptions, peak load and a plausible downstream bottleneck. Explain stateless workers.",
+      "ref": "slo"
+    }
+  },
+  {
+    "day": 4,
+    "date": "2026-12-23",
+    "weekday": "Wednesday",
+    "minutes": 60,
+    "phase": "Foundations",
+    "title": "Ordering and concurrency",
+    "focus": "Answer both questions using timelines. Practice saying which guarantee comes from which layer.",
+    "evm": {
+      "topic": "Blocks, consensus and reorganization",
+      "example": "Two candidate blocks can briefly disagree about the latest transfer. Ethereum proof of stake distinguishes the current head from a finalized checkpoint.",
+      "practice": "Draw a parent and two branches. Mark a tentative event, a replaced block and the later canonical event. Compare proof of work with proof of stake at a conceptual level.",
+      "question": "Why would a payments team expose a pending state when a receipt already exists?",
+      "bar": "Identify ordering, reorganization risk and the cost of waiting. Distinguish finality from an arbitrary confirmation count.",
+      "ref": "pos"
+    },
+    "design": {
+      "topic": "Transactions and isolation",
+      "example": "Two workers each see one available seat and attempt to reserve it. A read followed by an unconditional update can accept both customers.",
+      "practice": "Write a conditional SQL update or transaction pseudocode. Trace two interleavings, a rollback and a retry. Choose between row locks, optimistic versioning and uniqueness.",
+      "question": "What protects correctness if both workers check the balance before either commits?",
+      "bar": "Name the invariant, state the isolation assumptions and show one winning commit and one safe rejection or retry.",
+      "ref": "sql"
+    }
+  },
+  {
+    "day": 5,
+    "date": "2026-12-24",
+    "weekday": "Thursday",
+    "minutes": 60,
+    "phase": "Foundations",
+    "title": "Read paths and storage",
+    "focus": "In the last ten design minutes screen one sample role using the U.S. checklist. Record unknowns without inferring sponsorship.",
+    "evm": {
+      "topic": "RPC, receipts and event logs",
+      "example": "A read such as eth_call can simulate execution without persisting it. A submitted transaction may produce a receipt with logs after inclusion.",
+      "practice": "Compare a simulated read, a pending hash, a reverted receipt and a successful receipt. Identify chain, emitting address, block hash, transaction hash and log index.",
+      "question": "How would you distinguish two transfers emitted by one transaction and recognize a replacement block?",
+      "bar": "Explain ordered logs, canonicality and scoped identifiers. A transaction hash alone is insufficient to count transfers.",
+      "ref": "rpc"
+    },
+    "design": {
+      "topic": "Data modeling and indexes",
+      "example": "A relational table can enforce uniqueness. A document projection can serve flexible reads. Indexing merchant and time speeds history but adds write cost.",
+      "practice": "Model customers, orders and ledger entries. Choose types for integer amounts, foreign keys, uniqueness and a stable cursor for tied timestamps.",
+      "question": "Why might you keep a relational source of truth and a separate read model?",
+      "bar": "Tie choices to access patterns, consistency requirements and update cost. Explain a composite index and tie breaker.",
+      "ref": "constraints"
+    }
+  },
+  {
+    "day": 6,
+    "date": "2026-12-25",
+    "weekday": "Friday",
+    "minutes": 60,
+    "phase": "Foundations",
+    "title": "Writing the first functions",
+    "focus": "End with a 90-second explanation of why source of truth matters on both sides. This is a light theory day within two hours.",
+    "evm": {
+      "topic": "Solidity syntax and data locations",
+      "example": "A TypeScript Record resembles a mapping only loosely. Reading an unset uint mapping key returns zero. Iterating all keys requires a separate design.",
+      "practice": "Write a small Solidity counter per caller on paper or in a scratch file. Add a view function, event and zero-input error. Explain storage, memory, calldata and visibility.",
+      "question": "How would a caller distinguish a never-seen address from a stored zero?",
+      "bar": "Use a separate existence flag when needed. Explain sender identity and why a view cannot mutate state.",
+      "ref": "sol"
+    },
+    "design": {
+      "topic": "Cache selection and invalidation",
+      "example": "Caching a public product description tolerates some staleness. A saved balance is unsafe as the sole authority for a debit.",
+      "practice": "Draw a cache-aside hit, miss and invalidation after commit. Define key, lifetime and a response to many simultaneous misses.",
+      "question": "A customer sees an old value after an update. What can cause that even with invalidation?",
+      "bar": "Describe a read-fill race and a mitigation such as versioning or an authoritative read. State the cost.",
+      "ref": "cache"
+    }
+  },
+  {
+    "day": 7,
+    "date": "2026-12-26",
+    "weekday": "Saturday",
+    "minutes": 120,
+    "phase": "Foundations",
+    "title": "First checkpoint",
+    "focus": "Reserve 20 minutes per block for a closed-book review. In design include one real story about a production incident you helped resolve.",
+    "evm": {
+      "topic": "Integer money and ERC-20",
+      "example": "A fictional six-decimal asset stores 1.25 as 1,250,000 base units. An allowance permits a spender to act within a limit. Approval alone moves no tokens.",
+      "practice": "Do the bundled unit conversion exercise. Sketch transfer, approve and transferFrom. Trace balances and remaining allowance for a partial spend. Retell the transaction lifecycle unaided.",
+      "question": "A UI displays a rounded value but settlement differs. How would you isolate the mismatch?",
+      "bar": "Preserve units as integers, separate spender and owner, validate decimals and compare emitted amounts with intended values.",
+      "ref": "erc20"
+    },
+    "design": {
+      "topic": "Messaging and duplicate delivery",
+      "example": "When a worker commits its update and crashes before acknowledgement, the broker can redeliver. Transport retries do not guarantee one business effect.",
+      "practice": "Trace a duplicate with the replay fixture. Specify an inbox key, transaction boundary, retry limit and dead-letter handling. Explain queue versus publish-subscribe.",
+      "question": "A downstream service succeeds but its response is lost. Does a local inbox alone solve it?",
+      "bar": "Identify the external side effect boundary and require downstream idempotency or reconciliation. Explain ordering scope.",
+      "ref": "outbox"
+    }
+  },
+  {
+    "day": 8,
+    "date": "2026-12-27",
+    "weekday": "Sunday",
+    "minutes": 120,
+    "phase": "Concepts & checks",
+    "title": "Control and recovery",
+    "focus": "Use the final 20 minutes per track to defend a design after one constraint changes. State the risk you accept.",
+    "evm": {
+      "topic": "Contract state machines and permissions",
+      "example": "An order can move from Created to Accepted or Cancelled. Terminal states should reject further settlement. Authorization and state checks answer different questions.",
+      "practice": "Write an enum, permitted transition table and short Solidity function. Record an event after the update. Make a matrix for valid caller, wrong caller and repeated transition.",
+      "question": "What happens if cancellation and acceptance are submitted nearly together?",
+      "bar": "Explain sequential execution, checks at execution time, first valid transition, revert and retained invariant.",
+      "ref": "sol"
+    },
+    "design": {
+      "topic": "Timeouts, retries and overload",
+      "example": "An upstream deadline of 800 ms cannot contain three serial 500 ms waits. A retry storm can keep a dependency unhealthy even after it recovers.",
+      "practice": "Assign a latency budget. Sketch bounded backoff with jitter, timeouts, circuit breaker and rate limiting. Compare immediate rejection with buffering.",
+      "question": "When would a retry make an outage worse, and what would you return instead?",
+      "bar": "Classify transient versus permanent responses, reason about overload and require a safe retry contract.",
+      "ref": "retry"
+    }
+  },
+  {
+    "day": 9,
+    "date": "2026-12-28",
+    "weekday": "Monday",
+    "minutes": 60,
+    "phase": "Concepts & checks",
+    "title": "Defending boundaries",
+    "focus": "In the last ten design minutes turn a genuine Java or Node.js refactor into a story about ownership and testability.",
+    "evm": {
+      "topic": "External calls and defensive Solidity",
+      "example": "A token transfer is an external call. Update the state that protects a claim before handing over control. A revert should leave accounting consistent.",
+      "practice": "Review a toy payout flow for checks, effects, interactions, authorization and failure propagation. Specify tests for a failed transfer, invalid recipient and a repeated request.",
+      "question": "What does a reentrancy guard cover and what accounting property must you still test?",
+      "bar": "Discuss state visibility during calls, safe token handling and invariant preservation on success and revert.",
+      "ref": "security"
+    },
+    "design": {
+      "topic": "LLD responsibilities and interfaces",
+      "example": "A handler parsing HTTP should be replaceable without changing the business rule. A repository isolates persistence. A port describes a capability the domain needs.",
+      "practice": "Draw a small class diagram and write TypeScript interfaces for a booking policy, repository and clock. Explain dependency injection, encapsulation and composition.",
+      "question": "How would you test expiration without waiting in real time or connecting to the database?",
+      "bar": "Inject time, specify boundaries and separate pure decisions from effects. Name a contract test for the repository.",
+      "ref": "c4"
+    }
+  },
+  {
+    "day": 10,
+    "date": "2026-12-29",
+    "weekday": "Tuesday",
+    "minutes": 60,
+    "phase": "Concepts & checks",
+    "title": "Prices and policies",
+    "focus": "Practice comparing two options in under two minutes. Name one fact that would reverse your decision.",
+    "evm": {
+      "topic": "AMMs, exchange rates and slippage",
+      "example": "A simplified fee-free constant product pool starts with 100 X and 1,000 Y. Adding 10 X leaves about 909.09 Y. The example ignores integer rounding and fees.",
+      "practice": "Compute output for a different input. Separate quoted price, price impact and slippage tolerance. Define a minimum acceptable output and expiry.",
+      "question": "Why can a quote be accurate when displayed and unacceptable when executed?",
+      "bar": "Relate changed reserves and execution delay to minimum output. Distinguish the teaching model from other AMM designs.",
+      "ref": "amm"
+    },
+    "design": {
+      "topic": "LLD patterns and state transitions",
+      "example": "A Strategy can isolate two fee policies. A plain function is simpler when there is one stable rule. A state machine makes invalid transitions explicit.",
+      "practice": "Use a discriminated union for reservation states. Choose a policy interface only if justified. Define errors and tests for every terminal transition.",
+      "question": "A second pricing policy arrives. Which files change and how do you avoid rewriting persistence?",
+      "bar": "Separate policy and orchestration. Explain a simpler alternative and test that new policy with existing behaviors.",
+      "ref": "c4"
+    }
+  },
+  {
+    "day": 11,
+    "date": "2026-12-30",
+    "weekday": "Wednesday",
+    "minutes": 60,
+    "phase": "Concepts & checks",
+    "title": "Stale data and consistency",
+    "focus": "Use a single timeline for both questions. Separate stale display data from data that authorizes a change.",
+    "evm": {
+      "topic": "Oracles, collateral and liquidation",
+      "example": "A feed answer has units and an update timestamp. A loan with 150 units of collateral value and 100 of debt has a 150% collateral ratio before any protocol-specific thresholds.",
+      "practice": "Compute the ratio after a 20% price decline. Design checks for units, positive values, freshness and unavailable data. Discuss which operations should remain possible.",
+      "question": "If the feed stops updating, should deposits, borrowing and repayment all behave the same way?",
+      "bar": "Connect risk-increasing actions to freshness checks. Explain the limits of a static stale-price threshold.",
+      "ref": "oracle"
+    },
+    "design": {
+      "topic": "Replication, partitions and sharding",
+      "example": "A replica can return a pre-write value. Splitting by merchant may balance tenants until one merchant dominates. During partition a service may reject operations to preserve a guarantee.",
+      "practice": "Draw leader and replicas. Compare synchronous and asynchronous writes, read-your-writes options, shard keys and a skewed tenant. Explain CAP during a network partition.",
+      "question": "Which requests would you keep serving if the leader is unreachable?",
+      "bar": "Tie failover, read staleness and writes to explicit consistency needs. Explain split-brain avoidance and one hot-key mitigation.",
+      "ref": "sql"
+    }
+  },
+  {
+    "day": 12,
+    "date": "2026-12-31",
+    "weekday": "Thursday",
+    "minutes": 60,
+    "phase": "Concepts & checks",
+    "title": "Shares and reconciliation",
+    "focus": "Use the last ten design minutes to practice asking a recruiter about work location and employer petition support in one short conversation.",
+    "evm": {
+      "topic": "Vault assets, shares and rounding",
+      "example": "A simplified pool has 120 assets and 100 shares. Before a deposit, 12 assets buy 10 shares at that ratio. Empty vaults, virtual offsets, fees and rounding can change results.",
+      "practice": "Calculate a tiny deposit, a redemption and two successive deposits. Compare deposit with mint and withdraw with redeem. Record rounding direction and beneficiary.",
+      "question": "Why might a nonzero deposit receive zero shares, and what would you show a depositor?",
+      "bar": "Distinguish assets from shares, floor from ceil, previews from guarantees and simple arithmetic from a library implementation.",
+      "ref": "vault"
+    },
+    "design": {
+      "topic": "Atomic events and balanced records",
+      "example": "A database commit followed by a publish can leave an unreported payment if the process crashes. An outbox co-commits the intent to publish. Delivery may still repeat.",
+      "practice": "Sketch paired entries that sum to zero per asset, an outbox row, a retrying publisher and a reconciliation query. Compare correcting entries with overwriting history.",
+      "question": "The stream is a day behind the database. How can you recover without posting twice?",
+      "bar": "Show source identifiers, balancing, idempotent reprocessing and a discrepancy queue with an owner.",
+      "ref": "outbox"
+    }
+  },
+  {
+    "day": 13,
+    "date": "2027-01-01",
+    "weekday": "Friday",
+    "minutes": 60,
+    "phase": "Concepts & checks",
+    "title": "Scaling and operations",
+    "focus": "Finish with three operational risks and the first observable symptom of each. Review the oldest missed question.",
+    "evm": {
+      "topic": "L2s, bridge assumptions and contract changes",
+      "example": "A rollup may quickly acknowledge inclusion while settlement or withdrawal takes longer. A bridge and a token with the same symbol on another chain can carry distinct risks.",
+      "practice": "Compare L1, an optimistic rollup and a validity rollup at a high level. Draw who can change contract logic, pause activity or relay a message.",
+      "question": "What must a UI verify before showing a cross-chain transfer as complete?",
+      "bar": "Explain chain and token identity, source and destination events, finality assumptions and upgrade authority.",
+      "ref": "l2"
+    },
+    "design": {
+      "topic": "Reliability, access and observability",
+      "example": "A status endpoint can be healthy while a consumer falls behind. A tenant boundary must hold even on cache hits. A retry rate can reveal problems before user complaints.",
+      "practice": "Define an availability SLO, freshness indicator, alert and trace fields. Specify tenant authorization, secret handling, backup replay, recovery time and tolerated data loss.",
+      "question": "What would you page on if requests are green but state is 20 minutes stale?",
+      "bar": "Distinguish API success from freshness and correctness. Include recovery, ownership, access control and redaction.",
+      "ref": "slo"
+    }
+  },
+  {
+    "day": 14,
+    "date": "2027-01-02",
+    "weekday": "Saturday",
+    "minutes": 120,
+    "phase": "Concepts & checks",
+    "title": "Concept checkpoint",
+    "focus": "Use 60 minutes per track for a fresh exercise, 30 for feedback and 30 for remediation. Resolve all core gaps before the project decision. Leave the project and tooling open.",
+    "evm": {
+      "topic": "Closed-book EVM practical",
+      "example": "A receipt reports success but the amount shown differs from the requested amount. The exercise combines units, logs, token identity and finality.",
+      "practice": "After recall, trace a synthetic transaction from signature to display. Write a guarded Solidity transition, list test cases and solve a new share calculation. Use a different amount from the lesson.",
+      "question": "Which evidence would make you reject the apparent success, and why?",
+      "bar": "Independently explain receipt versus business success, integer conversion and authorization. Defend one negative test and one DeFi tradeoff.",
+      "ref": "erc20"
+    },
+    "design": {
+      "topic": "HLD and LLD readiness check",
+      "example": "A simple seat reservation has a hot key, a retried write and conflicting users. It is a concept drill before the larger architecture.",
+      "practice": "From memory size traffic, sketch a request path and pick consistency and retry guarantees. Then write one TypeScript interface and trace concurrent requests. Audit all prior concept gaps.",
+      "question": "Where is the invariant enforced when two processes race and why does a local mutex fall short?",
+      "bar": "Independently justify a boundary, storage choice, failure recovery and race-safe implementation. Test a rejected path.",
+      "ref": "sql"
+    }
+  },
+  {
+    "day": 15,
+    "date": "2027-01-03",
+    "weekday": "Sunday",
+    "minutes": 120,
+    "phase": "Build & document",
+    "title": "Choose the work and define success",
+    "focus": "Use the first 20 minutes of the EVM block for the saved project decision. If any concept is missing, spend that time on remediation and defer building. Do not silently pick tools.",
+    "evm": {
+      "topic": "Choose the finance labs and toolchain",
+      "example": "Possible themes include escrow with a share vault, or a merchant refund contract with a fee splitter. Both can use local mock assets. These are alternatives to discuss.",
+      "practice": "First complete the project conversation. Once agreed, set up a local test runner, run its sample test, then write one page for each lab with actors, transitions, assumptions and invariants.",
+      "question": "Which rule needs onchain enforcement, and what can stay offchain?",
+      "bar": "A recorded choice, a passing local smoke test or explicit blocker, two scoped briefs and a defensible trust boundary.",
+      "ref": "eth"
+    },
+    "design": {
+      "topic": "HLD kickoff and user journeys",
+      "example": "A financial status page may have different latency needs for acceptance and final settlement. This affects its API and infrastructure.",
+      "practice": "After approval, define a thin service and React view for the chosen workflow. Write core actions, non-goals, scale estimates and user-visible states. Identify two important failure paths.",
+      "question": "What is the smallest service that can satisfy these constraints, and what can be cut?",
+      "bar": "Agree on workload assumptions, one measurable objective, source of truth, external dependencies and acceptance checks.",
+      "ref": "c4"
+    }
+  },
+  {
+    "day": 16,
+    "date": "2027-01-04",
+    "weekday": "Monday",
+    "minutes": 60,
+    "phase": "Build & document",
+    "title": "Model the first workflow",
+    "focus": "Use a real project from your past to explain a time you avoided complexity. Keep this inside the final ten design minutes.",
+    "evm": {
+      "topic": "Lab A states and failing tests",
+      "example": "A rejected request should leave every relevant balance unchanged. A valid transition may transfer funds once.",
+      "practice": "Write the smallest failing test for the agreed happy path and two refusals. Declare state, events, custom errors and caller policy. Compare observed failures to intent.",
+      "question": "What would a passing test still fail to prove about money conservation?",
+      "bar": "Show three meaningful tests and a state diagram with forbidden edges. Explain the accounting invariant.",
+      "ref": "security"
+    },
+    "design": {
+      "topic": "High-level architecture",
+      "example": "A single API and a background worker may cover the initial workload. Scaling an indexer independently can matter before splitting the API.",
+      "practice": "Draw context and container diagrams. Label identities, arrows, data ownership, trust boundaries and asynchronous handoffs. Trace a healthy request and one timeout.",
+      "question": "Where would you put the first queue, if any, and why there?",
+      "bar": "Give an end-to-end path, scale estimate and one rejected architecture. Distinguish local adapters from production dependencies.",
+      "ref": "c4"
+    }
+  },
+  {
+    "day": 17,
+    "date": "2027-01-05",
+    "weekday": "Tuesday",
+    "minutes": 60,
+    "phase": "Build & document",
+    "title": "Implement and constrain",
+    "focus": "Defend one implementation decision with its cost. Save the diagrams as editable text.",
+    "evm": {
+      "topic": "Lab A minimal contract",
+      "example": "A guarded transition checks who is acting and the current state before interacting with a dependency.",
+      "practice": "Implement the first valid transition and its rejections. Run focused tests and inspect the emitted values. Use a maintained token library if the chosen workflow needs it.",
+      "question": "Why is a successful external call insufficient evidence of the intended financial outcome?",
+      "bar": "Tests cover normal and forbidden paths. Explain actual versus requested movement and assumptions about the asset.",
+      "ref": "oz"
+    },
+    "design": {
+      "topic": "LLD and the public API",
+      "example": "A stable request ID connects the API, store and worker without depending on one network response.",
+      "practice": "Specify routes, integer strings, error codes and replay rules. Draw components and a sequence for the happy path and a retry. Write TypeScript ports and one use case signature.",
+      "question": "Where does validation stop and the domain decision start?",
+      "bar": "Define responsibilities and return types. Model a lost reply without inventing a second effect.",
+      "ref": "idem"
+    }
+  },
+  {
+    "day": 18,
+    "date": "2027-01-06",
+    "weekday": "Wednesday",
+    "minutes": 60,
+    "phase": "Build & document",
+    "title": "Make the second action safe",
+    "focus": "Use one failed test as the basis for an interview explanation of how you debugged the problem.",
+    "evm": {
+      "topic": "Lab A completion and invariants",
+      "example": "Two valid-looking requests can conflict when one consumes a claim. A business deadline is evaluated at execution.",
+      "practice": "Complete the terminal path. Test a boundary, repeated call, wrong actor and failed dependency. Explain the strongest remaining assumption about the environment.",
+      "question": "If the external dependency fails, how would you ensure someone can retry or recover?",
+      "bar": "Demonstrate rollback or explicit recovery. Show balances and terminal state before and after a repeat.",
+      "ref": "security"
+    },
+    "design": {
+      "topic": "Write model and concurrent requests",
+      "example": "A business intent and a token log answer different questions. One intent may have more than one attempted transaction.",
+      "practice": "Define tables or equivalent durable records, constraints and indexes. Trace an insert race and a recovery after commit. Write migration notes even if using an in-memory local fake.",
+      "question": "What prevents two attempts from becoming two credits?",
+      "bar": "Distinguish uniqueness of intent, observation and posting. State exactly where atomicity comes from and what the fake cannot prove.",
+      "ref": "constraints"
+    }
+  },
+  {
+    "day": 19,
+    "date": "2027-01-07",
+    "weekday": "Thursday",
+    "minutes": 60,
+    "phase": "Build & document",
+    "title": "Account for the money",
+    "focus": "Use the last ten design minutes to practice a concise tradeoff story with an outcome and one thing you would change.",
+    "evm": {
+      "topic": "Lab B accounting model",
+      "example": "A pool can allocate proportional shares, or a splitter can allocate integer proceeds. Either requires a stated rule for leftovers.",
+      "practice": "Use the second agreed lab. Derive expected outputs by hand for zero, tiny, normal and large values. Write failing tests before coding. Add a conservation check.",
+      "question": "Who receives the rounding difference, and when can it become material?",
+      "bar": "State units, rounding, residual ownership, bounds and the initialization rule. Include a hand-computed oracle for a test.",
+      "ref": "vault"
+    },
+    "design": {
+      "topic": "Build the Node.js slice",
+      "example": "A rejected request must produce a stable response and no partial write. A deterministic local adapter allows repeatable tests.",
+      "practice": "Implement create and read operations in TypeScript, one repository adapter and duplicate-request tests. Return exact units to callers. Document limits of process-local state.",
+      "question": "What needs to change before you can run two replicas safely?",
+      "bar": "Show a working path and a mismatch rejection. Identify a durable consistency strategy and a remaining gap.",
+      "ref": "idem"
+    }
+  },
+  {
+    "day": 20,
+    "date": "2027-01-08",
+    "weekday": "Friday",
+    "minutes": 60,
+    "phase": "Build & document",
+    "title": "Implement the second lab",
+    "focus": "Keep the ingestion demo small. Label every simulation explicitly in your notes.",
+    "evm": {
+      "topic": "Lab B first working flow",
+      "example": "A preview estimates a result for the present state. The state can change before execution. A fee calculation can also depend on an explicit policy version.",
+      "practice": "Implement the smallest accounting path. Use an established standard when applicable. Compare actual balances to hand examples and add a boundary test.",
+      "question": "Which assumption could invalidate your calculation between preview and execution?",
+      "bar": "Explain precision, changes in state, chosen guardrails and library semantics. Demonstrate ordinary and boundary outcomes.",
+      "ref": "ozvault"
+    },
+    "design": {
+      "topic": "Event ingestion and replay",
+      "example": "A reader may see two logs from one transaction or encounter the same block after restarting.",
+      "practice": "Implement a local ingestion adapter for one relevant event. Persist or simulate a checkpoint. Replay a fixture twice. Explain how a noncanonical observation would be handled.",
+      "question": "What changes when the same transaction appears in a different block?",
+      "bar": "Model block identity separately from economic identity. Show that repeated delivery does not create a second economic effect.",
+      "ref": "rpc"
+    }
+  },
+  {
+    "day": 21,
+    "date": "2027-01-09",
+    "weekday": "Saturday",
+    "minutes": 120,
+    "phase": "Build & document",
+    "title": "Prove behavior across layers",
+    "focus": "Reserve 20 minutes per block for testing and evidence capture. If time is tight, prefer one demonstrable flow per lab over additional features.",
+    "evm": {
+      "topic": "Two-lab integration",
+      "example": "A service can read the right event from the wrong token or network. An end-to-end check compares intended party, asset, amount, contract and outcome.",
+      "practice": "Finish Lab B and run the suite for both labs. Capture one local receipt or deterministic equivalent from each. Compare state and event values, then supply representative fixtures to the service.",
+      "question": "What facts must the service verify before recording a financial effect?",
+      "bar": "Produce a repeatable evidence bundle for both workflows. Identify trusted inputs, event scope, rounding and a negative test.",
+      "ref": "erc20"
+    },
+    "design": {
+      "topic": "Service integration and reconciliation",
+      "example": "A replay can fix missing observations, while compensating entries preserve a history of posted corrections.",
+      "practice": "Connect the local adapter or captured fixtures. Demonstrate at least one path from each lab to a Node status view. Simulate a dropped update, restore and reconcile. Add a failure sequence diagram.",
+      "question": "How do you recover from a crash between writing business state and sending a notification?",
+      "bar": "Show duplicate tolerance and recoverable intent. Distinguish tested behavior from a proposed outbox or recovery design.",
+      "ref": "outbox"
+    }
+  },
+  {
+    "day": 22,
+    "date": "2027-01-10",
+    "weekday": "Sunday",
+    "minutes": 120,
+    "phase": "Build & document",
+    "title": "Show the user what happened",
+    "focus": "Use the last 15 minutes to rehearse a demonstration without reading code. Explain an edge case from the customer's perspective.",
+    "evm": {
+      "topic": "Risk review and financial tests",
+      "example": "A one-unit error repeated across many operations can break a financial invariant. Roles and time boundaries can be as important as amounts.",
+      "practice": "Run a small deterministic set of varied input sequences. Test conservation, unauthorized paths and rollback. Record two risks and residual limitations. Explain one alternative implementation.",
+      "question": "Which invariant should still hold after any permitted sequence of operations?",
+      "bar": "Exhibit a convincing test and reasoning, explain limits of samples and include a reproducible failing counterexample to a wrong assumption.",
+      "ref": "security"
+    },
+    "design": {
+      "topic": "React demonstration and failure UX",
+      "example": "A user can close the page while an operation is pending. A successful HTTP response may only mean accepted.",
+      "practice": "Build one React screen over your local API. Show pending, confirmed or failed states as applicable. Handle reload, duplicates and exact amounts. Record a short walkthrough and recovery sequence.",
+      "question": "How do you prevent a hopeful UI from implying final settlement?",
+      "bar": "Show user-facing distinctions, authoritative refresh, disabled or idempotent retries, recoverable errors and accessible labels.",
+      "ref": "webhooks"
+    }
+  },
+  {
+    "day": 23,
+    "date": "2027-01-11",
+    "weekday": "Monday",
+    "minutes": 60,
+    "phase": "Build & document",
+    "title": "Pressure test decisions",
+    "focus": "Spend ten design minutes preparing a genuine example of disagreement with a teammate. Explain what changed your mind or theirs.",
+    "evm": {
+      "topic": "Contract design review",
+      "example": "When product wants a new administrator action, its blast radius may outweigh its convenience.",
+      "practice": "Draft a brief contract decision record about permissions, upgrade path or immutability. Explain how to handle a paused dependency and test one recovery route.",
+      "question": "If a privileged actor disappears, what can still happen and what gets stuck?",
+      "bar": "Name permissions, asset access, liveness consequences and mitigation. State what is outside this local exercise.",
+      "ref": "security"
+    },
+    "design": {
+      "topic": "Capacity, SLOs and incident response",
+      "example": "A workload can grow tenfold while the RPC quota stays constant. Queue lag may rise before API latency does.",
+      "practice": "Revisit capacity with a 10× scenario. Add fallback, rate limits, alert thresholds and a recovery procedure. Describe one concrete store or worker migration and rollback.",
+      "question": "Which service fails first, how would you know, and how would you reduce impact?",
+      "bar": "Give a calculation, a symptom, a bounded mitigation, a rollback trigger and a reconciliation check.",
+      "ref": "slo"
+    }
+  },
+  {
+    "day": 24,
+    "date": "2027-01-12",
+    "weekday": "Tuesday",
+    "minutes": 60,
+    "phase": "Build & document",
+    "title": "Package the evidence",
+    "focus": "Freeze scope. Distinguish working code, simulated infrastructure and production proposals. Save a gap list for the interview rounds.",
+    "evm": {
+      "topic": "Contract portfolio defense",
+      "example": "An interviewer should be able to reproduce a claim using an exact command and expected assertion.",
+      "practice": "Write concise run instructions and a table of invariants linked to tests. Re-run from a clean local process, state tool versions and mark unfinished work. Rehearse a two-minute defense of each lab.",
+      "question": "What did your tests establish and what would you require before trusting this with real funds?",
+      "bar": "Separate local observations from untested assumptions. Cite two passing checks and a material limitation.",
+      "ref": "oz"
+    },
+    "design": {
+      "topic": "Architecture review package",
+      "example": "An engineer joining your team needs a system map and one sequence detailed enough to implement.",
+      "practice": "Complete the HLD, LLD, API, data model, failure timeline and two decision records. Run the service and demo again. Compare the two target tracks against current role descriptions.",
+      "question": "What would another engineer misunderstand if they saw only the high-level diagram?",
+      "bar": "Show a reproducible demo and connect one diagram edge to a concrete interface, validation and test.",
+      "ref": "c4"
+    }
+  },
+  {
+    "day": 25,
+    "date": "2027-01-13",
+    "weekday": "Wednesday",
+    "minutes": 60,
+    "phase": "Interview loops",
+    "title": "Technical screen",
+    "focus": "Treat questions as end-of-round reflections. Use unseen prompts from the interview skill and keep solutions hidden until debrief.",
+    "evm": {
+      "topic": "Live Solidity exercise",
+      "example": "Before the clock, rehearse explaining a state transition using a different example from the assessment.",
+      "practice": "Take a fresh 40-minute exercise with a tiny interface, explicit roles and a boundary case. Use the remainder for review. Keep the first attempt independent.",
+      "question": "Which assumption did you clarify first and what test would catch the most expensive error?",
+      "bar": "Accurate code, caller and state checks, boundary test, clear explanation of gas or execution semantics.",
+      "ref": "chainlink"
+    },
+    "design": {
+      "topic": "Component design and implementation",
+      "example": "An interviewer can hand you a port and ask for a partial implementation while requirements change.",
+      "practice": "Implement one unfamiliar TypeScript component against a supplied interface. Narrate complexity and show a race or retry test. Spend ten minutes on feedback.",
+      "question": "What breaks if two requests overlap or arrive out of order?",
+      "bar": "Show readable code, explicit errors, meaningful tests and a reasoned response to changed requirements.",
+      "ref": "chainlink"
+    }
+  },
+  {
+    "day": 26,
+    "date": "2027-01-14",
+    "weekday": "Thursday",
+    "minutes": 60,
+    "phase": "Interview loops",
+    "title": "Read and debug a repository",
+    "focus": "Get permission for tools in real interviews. This training round deliberately includes AI review, with your independent reasoning recorded separately.",
+    "evm": {
+      "topic": "Financial code review",
+      "example": "A small error in units can survive a positive-path test.",
+      "practice": "Inspect the supplied amount exercise or an unfamiliar change to your lab. Explain a failing case, write the test and fix the smallest responsible function. Judge an AI-proposed shortcut after your attempt.",
+      "question": "How would you show that the fix preserves legitimate inputs?",
+      "bar": "Identify cause, demonstrate failure and recovery, explain integer safety and limitations.",
+      "ref": "coin"
+    },
+    "design": {
+      "topic": "Repository debugging with AI",
+      "example": "A proposed change might pass one event replay but still drop a distinct event.",
+      "practice": "Use the replay exercise or an unseen variant. Start independently. Ask for a candidate patch, describe what you accept or reject and add a regression test. Explain safe release.",
+      "question": "Which counterexample would you use to reject a plausible but incomplete patch?",
+      "bar": "Produce evidence before and after, inspect compatibility and describe a rollback signal.",
+      "ref": "coin"
+    }
+  },
+  {
+    "day": 27,
+    "date": "2027-01-15",
+    "weekday": "Friday",
+    "minutes": 60,
+    "phase": "Interview loops",
+    "title": "Defend technical depth",
+    "focus": "Use a fresh prompt and finish within the timebox. Record the decision you struggled to justify.",
+    "evm": {
+      "topic": "DeFi and EVM oral exam",
+      "example": "An interviewer may move from a vault calculation to the assumptions behind that calculation.",
+      "practice": "Answer one question at a time on EVM storage, transaction failure, token units, shares, oracle data, AMM prices and finality. Revisit one missed answer with new numbers.",
+      "question": "Which input can be structurally valid yet economically misleading?",
+      "bar": "Accurate units and arithmetic, a clear trust boundary and an explicit limit to the simplified model.",
+      "ref": "vault"
+    },
+    "design": {
+      "topic": "Full system design round",
+      "example": "Use an unseen service with financial correctness and availability requirements.",
+      "practice": "Run the 60-minute HLD round without hints. Clarify before drawing. Include volume, API, state, failure paths and one changed requirement. Use closing minutes to summarize.",
+      "question": "What decision changes first if correctness matters more than low latency?",
+      "bar": "Show sizing, coherent end-to-end flow, consistency and recovery rationale. Answer the follow-up without reusing the original design blindly.",
+      "ref": "arta"
+    }
+  },
+  {
+    "day": 28,
+    "date": "2027-01-16",
+    "weekday": "Saturday",
+    "minutes": 120,
+    "phase": "Interview loops",
+    "title": "Mock loop for wallet engineering",
+    "focus": "Score the wallet path separately. Spend the final ten minutes of feedback on a recruiter screen for location, tools and employer support.",
+    "evm": {
+      "topic": "Wallet and chain integration round",
+      "example": "A support team sees a transaction hash but cannot find a matching credit.",
+      "practice": "Use 45 minutes on an unseen integration incident, 35 on a code trace and 40 on debrief and repair. Include provider failure, authorization and canonical event identity.",
+      "question": "How do you distinguish waiting for confirmation from an internal processing failure?",
+      "bar": "Follow evidence in order. Explain status, data provenance, reprocessing and safe customer communication.",
+      "ref": "privy"
+    },
+    "design": {
+      "topic": "Architecture and leadership panel",
+      "example": "A senior engineer needs to explain why a team accepted a constraint and how it was measured.",
+      "practice": "Do a 60-minute HLD variant, 30 minutes of ownership and incident questions and 30 minutes of feedback. Use past work for professional examples. Compare the local project separately.",
+      "question": "When did you take responsibility for a bad decision and what changed afterward?",
+      "bar": "Provide evidence of personal actions, tradeoffs and outcomes. Give a credible mitigation for the design failure.",
+      "ref": "coin"
+    }
+  },
+  {
+    "day": 29,
+    "date": "2027-01-17",
+    "weekday": "Sunday",
+    "minutes": 120,
+    "phase": "Interview loops",
+    "title": "Mock loop for contracts",
+    "focus": "Update the contracts scorecard. Sort gaps into interview skills, project evidence and experience that requires longer-term work.",
+    "evm": {
+      "topic": "Smart contract and DeFi round",
+      "example": "A reviewer can ask for an accounting change and then probe how it affects old assumptions.",
+      "practice": "Do a 60-minute unseen Solidity task, a 30-minute project defense and 30 minutes of feedback. Explain units, access, rounding, external interactions and testing.",
+      "question": "How would your most important property survive a change in token behavior?",
+      "bar": "Show an independent implementation and a negative test. Explain unsupported tokens or assumptions and one restriction you would enforce.",
+      "ref": "uni"
+    },
+    "design": {
+      "topic": "Low-level design panel",
+      "example": "A reliable adapter needs a contract for partial failure between the chain and a database.",
+      "practice": "Spend 50 minutes designing an unseen component, 40 implementing a critical method and 30 on tests and feedback. Include a storage conflict and deterministic clock or provider stub.",
+      "question": "Where should the error become visible to the user and where should it trigger remediation?",
+      "bar": "Precise boundary, invariants, testable interface and an idempotent recovery strategy.",
+      "ref": "chainlink"
+    }
+  },
+  {
+    "day": 30,
+    "date": "2027-01-18",
+    "weekday": "Monday",
+    "minutes": 60,
+    "phase": "Interview loops",
+    "title": "Readiness decision",
+    "focus": "Close with both scorecards. Do not convert time spent into a pass. Book no interviews or appointments automatically.",
+    "evm": {
+      "topic": "Retest and position your contract skills",
+      "example": "A strong project answer names the exact behavior you verified and a limitation you can defend.",
+      "practice": "Reattempt the weakest contract task for 35 minutes with new inputs. Take 15 minutes for a portfolio walkthrough and 10 minutes for evidence-based scoring.",
+      "question": "How would you describe your Solidity experience accurately to a team hiring for production depth?",
+      "bar": "Recheck outstanding critical errors, reproducible lab evidence and scope of experience. Mark missing evidence openly.",
+      "ref": "uni"
+    },
+    "design": {
+      "topic": "Retest and plan applications",
+      "example": "A hiring manager needs credible evidence of how your existing engineering experience transfers to payments.",
+      "practice": "Retest the weakest design area for 30 minutes. Rehearse a 90-second pitch and two role questions for 10 minutes. Spend 20 minutes on screening and the next two weeks of targeted practice.",
+      "question": "Which positions fit your demonstrated skills now and what evidence is still missing?",
+      "bar": "Produce separate decisions for both paths, specific gaps, employer questions and next practice dates.",
+      "ref": "privy"
+    }
+  }
+]

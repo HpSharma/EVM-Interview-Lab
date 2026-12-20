@@ -1,0 +1,4 @@
+interface:
+  display_name: "System design tutor"
+  short_description: "Compare components and test design decisions"
+  default_prompt: "Use $design-tutor to explain one design choice and quiz me on a changed constraint."

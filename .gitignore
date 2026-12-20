@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+notes/
+progress.json.tmp
+progress.json
+Study-Plan.html
+coverage/
+artifacts/
+cache/

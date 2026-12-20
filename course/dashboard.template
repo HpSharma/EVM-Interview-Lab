@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EVM Interview Lab · 30 days</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#142e30;font:16px/1.52 'Segoe UI',system-ui,sans-serif}main{max-width:1210px;margin:auto;padding:32px 36px 55px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:17px;border-bottom:1px solid #c5cfca}header b{letter-spacing:-.03em;font-size:19px}
+.small,small,.tag{font:600 11px/1.5 Consolas,monospace;letter-spacing:.09em;text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.4vw,57px);letter-spacing:-.052em;line-height:1.08;max-width:770px;margin:27px 0 13px}
+.sub{color:#526567;font-size:16px}.stats{display:flex;flex-wrap:wrap;gap:12px 34px;margin:24px 0 12px}.stats b{font-size:21px;letter-spacing:-.03em}.rail{height:7px;background:#dbe3dc;border-radius:10px;overflow:hidden;margin:0 0 28px}.rail div{background:#037364;height:100%}
+.layout{display:grid;grid-template-columns:277px 1fr;gap:28px;align-items:start}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #b9c9bf;background:transparent;border-radius:8px;padding:8px 12px}
+button:hover,select:hover{background:#e2eee5}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #c58522;outline-offset:2px}
+a{color:#036953;text-underline-offset:4px}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}nav select{width:100%;font-weight:600;background:#fff}
+#days{max-height:670px;overflow:auto;padding:5px 4px 0 0;margin-top:8px}#days button{display:grid;grid-template-columns:31px auto 18px;align-items:center;width:100%;text-align:left;gap:8px;padding:11px 7px;border:none;border-bottom:1px solid #d8dfd9;font-size:14px}#days button span{font-weight:650}#days button small{letter-spacing:.04em;display:block;font-weight:400}#days button[aria-current=true],.primary{background:#123b3d;color:white}#days button[aria-current=true] small{color:#b8dbd2}
+.top{background:#123b3d;color:#fff;border-radius:15px;padding:23px 25px}.top .small{color:#a7e4ca}h2{font-size:29px;letter-spacing:-.036em;line-height:1.22;margin:9px 0 12px}.top p{color:#d9eeea;font-size:15px}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.card{min-width:0;background:white;border:1px solid #d9e0d9;border-radius:14px;padding:19px 21px;font-size:15px;overflow-wrap:anywhere}.card h3{font-size:21px;line-height:1.22;margin:12px 0;letter-spacing:-.025em}.card p{margin-bottom:14px}.tag{color:#067262}.card:nth-child(2) .tag{color:#43539e}.card small{display:block;margin:18px 0 6px;color:#45605a}.ask{background:#edf5ee;padding:12px 14px;border-radius:9px}.card:nth-child(2) .ask{background:#eff1fa}.card a{font-size:14px}
+#launch{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#ebeee6;border-radius:12px;padding:16px 20px}#prompt{flex:1;min-width:170px;font-size:14px}#launch button{font-weight:600;font-size:14px}.primary:hover{background:#165657}
+footer{margin-top:25px;border-top:1px solid #c5cfca;padding-top:16px;color:#526565;font-size:14px}.line{display:flex;align-items:center;justify-content:space-between;gap:8px}details{margin:15px 0}summary{font-weight:600;cursor:pointer}#record{font-size:14px;overflow-wrap:anywhere}#record p{margin:9px 0}button:disabled{opacity:.32;cursor:default}
+@media(max-width:850px){main{padding:18px}.layout{grid-template-columns:1fr;gap:15px}#days{display:flex;max-height:120px;overflow:auto}#days button{min-width:215px}.card{padding:17px}.stats{gap:9px 22px}}
+@media(max-width:620px){#cards{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.top{padding:18px}h2{font-size:24px}.stats b{font-size:18px}}
+</style>
+</head>
+<body><main>
+<header><b>◈ &nbsp; EVM Interview Lab</b><span class="small">20 Dec 2026 &nbsp;—&nbsp; 18 Jan 2027</span></header>
+<h1>Contracts &amp; system design</h1>
+<p class="sub">30 days · 78 hours · 39 hours per track &nbsp; / &nbsp; TypeScript · Node.js · Solidity · React</p>
+<div class="stats" id="stats"></div><div class="rail"><div id="progress"></div></div>
+<div class="layout"><aside>
+<nav><select aria-label="Filter the schedule" id="filter"><option value="">All 30 days</option></select></nav>
+<div id="days" aria-label="Day selection"></div>
+</aside>
+<section><div class="top"><div class="small" id="meta"></div><h2 id="title"></h2><p id="focus"></p></div>
+<div id="cards"></div>
+<div id="launch"><div id="prompt"></div><button class="primary" id="copy">Copy Codex prompt</button></div>
+<details><summary>Progress and review queue</summary><div id="record"></div></details>
+<div class="line"><button id="prev">← Previous</button><button id="resume">Resume practice</button><button id="next">Next →</button></div>
+</section></div>
+<footer>Open the extracted project folder in Codex and send the selected prompt. This is a local snapshot. Reload after Codex saves your evidence. See README.md for the tracker and field-guide/Interview-evidence.md for the employer research.</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id)
+const {days,refs,events,stats,decision}=data
+const keys=['evm','design']
+const stamp=d=>new Date(d.date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',weekday:'short'})
+function add(p,tag,s,cl){const el=document.createElement(tag);el.textContent=s;if(cl)el.className=cl;p.append(el);return el}
+const panel=$('stats')
+for(const [value,label] of [[stats.completedDays+'/30','days passed'],[stats.passed+'/60','blocks passed'],[stats.due.length,'reviews due'],[decision?'Saved':'Day 15','project choice']]){
+ const el=add(panel,'div','');add(el,'b',value+' ');add(el,'small',label)
+}
+$('progress').style.width=(stats.passed/60*100)+'%'
+for(let phase of new Set(days.map(d=>d.phase)))add($('filter'),'option',phase)
+const recent=(n,t)=>events.findLast(e=>e.track===t&&e.day===n)
+const resume=stats.paused[0]?.day??stats.needsRepair[0]?.[0]??stats.nextUnattempted?.[0]??30
+let current
+function show(n){
+ if(n<1||n>30)return
+ current=n
+ const d=days[n-1]
+ if($('filter').value&&d.phase!==$('filter').value)$('filter').value=''
+ $('days').replaceChildren()
+ for(let item of days.filter(i=>!$('filter').value||i.phase===$('filter').value)){
+  const b=add($('days'),'button','');add(b,'small',String(item.day).padStart(2,'0'))
+  const desc=add(b,'span',item.title);add(desc,'small',stamp(item)+' · '+item.minutes/30+'h')
+  add(b,'span',keys.every(k=>recent(item.day,k)?.score>=2)?'✓':keys.some(k=>recent(item.day,k))?'◐':'')
+  b.setAttribute('aria-current',String(n===item.day));b.onclick=()=>show(item.day)
+ }
+ const active=$('days').querySelector('[aria-current=true]')
+ if(active){$('days').scrollTop=active.offsetTop-$('days').firstElementChild.offsetTop-120;$('days').scrollLeft=active.offsetLeft-$('days').firstElementChild.offsetLeft}
+ $('meta').textContent='Day '+n+' / '+stamp(d)+' / '+d.phase+' / '+d.minutes/30+'h'
+ $('title').textContent=d.title
+ $('focus').textContent=d.focus
+ $('cards').replaceChildren()
+ for(let k of keys){
+  const item=d[k],e=recent(n,k),box=add($('cards'),'div','','card')
+  add(box,'div',(k==='evm'?'EVM & Solidity':'System design')+' · '+d.minutes+' min','tag')
+  add(box,'h3',item.topic);add(box,'p',item.example)
+  add(box,'small','Your turn');add(box,'p',item.practice)
+  add(box,'small','Interview check');add(box,'p',item.question,'ask')
+  const link=add(box,'a',refs[item.ref].label+' ↗');link.href=refs[item.ref].url;link.target='_blank';link.rel='noopener'
+  if(e)add(box,'small',e.kind==='pause'?'Paused':e.score+'/3 · '+(e.score>=2?'Passed':'Repair'))
+ }
+ $('prompt').textContent='Use $study-day for day '+n+'. Check my progress first. Teach one example, ask one question and wait for my answer.'
+ if(n===15&&!decision)$('prompt').textContent='Use $study-day for day 15. Check prerequisites and ask me to choose projects and tools before building.'
+ if(n>=25)$('prompt').textContent='Use $study-day for day '+n+'. Run the scheduled rounds, one prompt at a time. Hold feedback until the debrief.'
+ $('record').replaceChildren()
+ add($('record'),'p','Snapshot '+stats.asOf+'. '+(decision?'Agreed labs — '+decision.labA+' and '+decision.labB+'. Setup — '+decision.setup:'Projects and tools are open until we agree at the build checkpoint.'))
+ const list=events.filter(e=>e.day===n)
+ if(!list.length)add($('record'),'p','No attempts recorded for this day yet.')
+ for(let e of list)add($('record'),'p',[e.date,e.track,e.kind,e.score===undefined?'':e.score+'/3',e.evidence,e.next].filter(Boolean).join(' · '))
+ for(let r of stats.due)add($('record'),'p','Due '+r.due+' · Day '+r.day+' · '+r.track+' · '+r.revisit)
+ $('prev').disabled=n===1;$('next').disabled=n===30;$('copy').textContent='Copy Codex prompt'
+}
+$('filter').onchange=()=>show(days.find(d=>!$('filter').value||d.phase===$('filter').value).day)
+$('resume').onclick=()=>show(resume)
+$('prev').onclick=()=>show(current-1)
+$('next').onclick=()=>show(current+1)
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('prompt').textContent);$('copy').textContent='Copied'}
+ catch{const range=document.createRange();range.selectNodeContents($('prompt'));const s=getSelection();s.removeAllRanges();s.addRange(range);$('copy').textContent='Press Ctrl+C'}
+}
+show(resume)
+</script></body></html>
